@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>PRO PANEL ZONE</title>
+<style>
+:root{--bg:#080b12;--panel:#111827;--line:#263449;--cyan:#39d7ff;--gold:#ffc857;--muted:#8fa0b8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,#18283c 0,#080b12 52%);color:#eef6ff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:22px}
+.wrap{width:min(100%,440px)}
+.top{display:flex;justify-content:flex-end;margin-bottom:14px}
+.adminToggle{background:#141e2d;border:1px solid #34445a;color:#c9d8e9;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}
+.card{background:linear-gradient(160deg,#131e2d,#0c121d);border:1px solid #26384d;border-radius:22px;padding:28px 22px;box-shadow:0 20px 70px #0009;text-align:center}
+.logo{width:64px;height:64px;border:1px solid #35536b;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;color:var(--cyan);font-size:29px;font-weight:900;box-shadow:0 0 25px #39d7ff22}
+h1{font-size:25px;letter-spacing:2px;margin:0}
+.sub{color:var(--muted);font-size:12px;letter-spacing:2px;margin:8px 0 24px}
+label{display:block;text-align:left;color:#b8c8da;font-size:12px;font-weight:700;margin:14px 0 8px}
+input{width:100%;padding:15px 14px;border-radius:11px;border:1px solid #34465c;background:#080e18;color:#fff;font-size:15px;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #39d7ff18}
+button.primary{width:100%;padding:15px;border:0;border-radius:11px;background:linear-gradient(90deg,#19bce8,#3985ff);color:#06101a;font-size:14px;font-weight:900;letter-spacing:1.5px;cursor:pointer;margin-top:15px}
+button:disabled{opacity:.65;cursor:wait}
+.gears{height:150px;display:flex;justify-content:center;align-items:center;gap:12px;margin:5px 0 12px}
+.gear-stage{width:112px;height:112px;position:relative;display:grid;place-items:center;opacity:.48;transform:scale(.88);transition:opacity .35s,transform .35s,filter .35s}
+.gear-stage.active,.gear-stage.unlocked{opacity:1;transform:scale(1);filter:drop-shadow(0 0 15px #39d7ff55)}
+.gear-wheel{position:absolute;inset:0;width:100%;height:100%;fill:#d7e2ef;stroke:#d7e2ef;stroke-width:1}
+.gear-stage:nth-child(2) .gear-wheel{fill:#ffc857;stroke:#ffc857}
+.gear-stage:nth-child(3) .gear-wheel{fill:#39d7ff;stroke:#39d7ff}
+.gear-hole{fill:#101927}
+.lock-icon{position:absolute;width:51px;height:62px;top:25px;left:31px;overflow:visible}
+.lock-body{fill:#101927;stroke:#101927;stroke-width:3}
+.lock-shackle{fill:none;stroke:#101927;stroke-width:8;stroke-linecap:round;transform-origin:25px 28px;transition:transform .55s ease}
+.keyhole{fill:#f2f6fb}
+.gear-stage.active .gear-wheel{animation:gearTurn 1.15s cubic-bezier(.35,.05,.25,1) both}
+.gear-stage.unlocked .lock-shackle{transform:translate(9px,-9px) rotate(35deg)}
+.gear-stage.unlocked .lock-body{fill:#16c784;stroke:#16c784}
+.gear-stage.unlocked .keyhole{fill:#062117}
+@keyframes gearTurn{0%{transform:rotate(0)}70%{transform:rotate(330deg)}100%{transform:rotate(360deg)}}
+.adminModal{display:none;position:fixed;inset:0;background:#02060ddd;z-index:20;align-items:center;justify-content:center;padding:18px}
+.adminModal.show{display:flex}
+.adminBox{width:min(100%,390px);background:#111c2b;border:1px solid #344a62;border-radius:20px;padding:22px;box-shadow:0 24px 90px #000b;position:relative}
+.closeAdmin{position:absolute;right:14px;top:12px;border:1px solid #40536a;background:#1a293b;color:#fff;border-radius:9px;width:35px;height:35px;font-size:22px;cursor:pointer}
+.adminBox h2{font-size:17px;color:var(--gold);margin:2px 42px 18px 0}
+.adminBox .primary{margin-top:14px}
+.adminMessage{color:#ffcf72;font-size:12px;min-height:18px;margin-top:9px}
+@media(max-width:380px){.gear-stage{width:94px;height:94px}.gears{gap:4px;height:130px}.lock-icon{width:45px;height:55px;top:20px;left:25px}}
+.status{min-height:20px;color:var(--muted);font-size:13px;margin:8px 0;transition:color .2s}.status.error{color:#ff5368;font-weight:900;letter-spacing:1px;text-shadow:0 0 14px #ff244c88}.card.wrong{animation:wrongShake .42s ease;border-color:#ff405c;box-shadow:0 0 0 2px #ff405c33,0 24px 80px #000a}@keyframes wrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.join{display:none;text-decoration:none;background:linear-gradient(90deg,#16c784,#00a86b);color:#04140d;font-weight:900;letter-spacing:1px;border-radius:11px;padding:16px;display:none;margin-top:13px}
+.join.show{display:block}
+.note{font-size:11px;line-height:1.5;color:#8293a9;margin-top:17px}
+.toast{color:#ffcf72;font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:380px){.gear{width:40px;height:40px}.gears{gap:2px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button class="adminToggle" id="adminToggle">⚙ ADMIN / CHANGE KEY</button></div>
+  <main class="card">
+    <div class="logo">PZ</div>
+    <h1>PRO PANEL ZONE</h1>
+    <div class="sub">SECURE ACCESS PORTAL</div>
+
+    <div class="gears" id="gears" aria-label="Three sequential unlocking gears">
+      <div class="gear-stage" id="gear1">
+        <svg class="gear-wheel" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M42 2h16l3 12 8 3 10-7 12 12-7 10 3 8 12 3v16l-12 3-3 8 7 10-12 12-10-7-8 3-3 12H42l-3-12-8-3-10 7L9 78l7-10-3-8-12-3V41l12-3 3-8-7-10L21 8l10 7 8-3z"/>
+          <circle class="gear-hole" cx="50" cy="50" r="29"/>
+        </svg>
+        <svg class="lock-icon" viewBox="0 0 50 62" aria-hidden="true">
+          <path class="lock-shackle" d="M12 28V18a13 13 0 0 1 26 0v10"/>
+          <rect class="lock-body" x="5" y="25" width="40" height="33" rx="8"/>
+          <circle class="keyhole" cx="25" cy="39" r="4"/><path class="keyhole" d="M22 40h6l2 10h-10z"/>
+        </svg>
+      </div>
+      <div class="gear-stage" id="gear2">
+        <svg class="gear-wheel" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M42 2h16l3 12 8 3 10-7 12 12-7 10 3 8 12 3v16l-12 3-3 8 7 10-12 12-10-7-8 3-3 12H42l-3-12-8-3-10 7L9 78l7-10-3-8-12-3V41l12-3 3-8-7-10L21 8l10 7 8-3z"/>
+          <circle class="gear-hole" cx="50" cy="50" r="29"/>
+        </svg>
+        <svg class="lock-icon" viewBox="0 0 50 62" aria-hidden="true">
+          <path class="lock-shackle" d="M12 28V18a13 13 0 0 1 26 0v10"/>
+          <rect class="lock-body" x="5" y="25" width="40" height="33" rx="8"/>
+          <circle class="keyhole" cx="25" cy="39" r="4"/><path class="keyhole" d="M22 40h6l2 10h-10z"/>
+        </svg>
+      </div>
+      <div class="gear-stage" id="gear3">
+        <svg class="gear-wheel" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M42 2h16l3 12 8 3 10-7 12 12-7 10 3 8 12 3v16l-12 3-3 8 7 10-12 12-10-7-8 3-3 12H42l-3-12-8-3-10 7L9 78l7-10-3-8-12-3V41l12-3 3-8-7-10L21 8l10 7 8-3z"/>
+          <circle class="gear-hole" cx="50" cy="50" r="29"/>
+        </svg>
+        <svg class="lock-icon" viewBox="0 0 50 62" aria-hidden="true">
+          <path class="lock-shackle" d="M12 28V18a13 13 0 0 1 26 0v10"/>
+          <rect class="lock-body" x="5" y="25" width="40" height="33" rx="8"/>
+          <circle class="keyhole" cx="25" cy="39" r="4"/><path class="keyhole" d="M22 40h6l2 10h-10z"/>
+        </svg>
+      </div>
+    </div>
+
+    <label for="accessKey">ENTER YOUR ACCESS KEY</label>
+    <input id="accessKey" type="password" placeholder="Enter access key" autocomplete="off">
+    <button class="primary" id="unlockBtn">UNLOCK ACCESS</button>
+    <div class="status" id="status">Enter your key to unlock the portal.</div>
+    <a class="join" id="joinBtn" href="https://t.me/+P7PWStBOFPkyZDc9" target="_blank" rel="noopener">JOIN TELEGRAM →</a>
+
+    <div class="note">PRO PANEL ZONE • Official Telegram access</div>
+  </main>
+
+<div class="adminModal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <section class="adminBox">
+    <button class="closeAdmin" id="closeAdmin" aria-label="Close">×</button>
+    <h2 id="adminTitle">ADMIN ACCESS</h2>
+    <label for="adminPassword">ADMIN PASSWORD</label>
+    <input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="off">
+    <button class="primary" id="verifyAdmin">VERIFY ADMIN</button>
+    <div id="changeArea" style="display:none">
+      <label for="newKey">NEW JOIN KEY</label>
+      <input id="newKey" type="text" placeholder="Enter new access key" autocomplete="off">
+      <button class="primary" id="saveKey">SAVE NEW KEY</button>
+    </div>
+    <div class="adminMessage" id="adminMessage"></div>
+  </section>
+</div>
+</div>
+<script>
+const DEFAULT_KEY = "PROZONE2026";
+const ADMIN_PASSWORD = "SAHIL@1@2@3";
+const TELEGRAM_LINK = "https://t.me/+P7PWStBOFPkyZDc9";
+const $ = id => document.getElementById(id);
+
+function currentKey(){ return localStorage.getItem("ppz_join_key") || DEFAULT_KEY; }
+
+function resetGears(){
+  ["gear1","gear2","gear3"].forEach(id => {
+    $(id).classList.remove("active","unlocked");
+  });
+}
+function runUnlockSequence(){
+  const ids = ["gear1","gear2","gear3"];
+  ids.forEach((id,index) => {
+    setTimeout(() => {
+      $(id).classList.add("active");
+      setTimeout(() => {
+        $(id).classList.remove("active");
+        $(id).classList.add("unlocked");
+      }, 1120);
+    }, index * 1550);
+  });
+}
+$("unlockBtn").addEventListener("click", () => {
+  const card = document.querySelector(".card");
+  $("joinBtn").classList.remove("show");
+  $("status").classList.remove("error");
+  card.classList.remove("wrong");
+  resetGears();
+
+  const entered = $("accessKey").value.trim();
+  if(!entered){
+    $("status").textContent = "PLEASE ENTER YOUR KEY";
+    $("status").classList.add("error");
+    card.classList.add("wrong");
+    setTimeout(() => card.classList.remove("wrong"), 500);
+    return;
+  }
+  if(entered !== currentKey()){
+    $("status").textContent = "✖ WRONG KEY! ACCESS DENIED";
+    $("status").classList.add("error");
+    card.classList.add("wrong");
+    $("unlockBtn").disabled = true;
+    setTimeout(() => {
+      card.classList.remove("wrong");
+      $("unlockBtn").disabled = false;
+    }, 850);
+    return;
+  }
+
+  $("unlockBtn").disabled = true;
+  $("status").textContent = "ACCESS KEY ACCEPTED — UNLOCKING…";
+  runUnlockSequence();
+  setTimeout(() => {
+    $("status").textContent = "ACCESS GRANTED — ALL LOCKS UNLOCKED.";
+    $("joinBtn").classList.add("show");
+    $("unlockBtn").disabled = false;
+  }, 1550 * 2 + 1200);
+});
+$("accessKey").addEventListener("keydown", e => { if(e.key === "Enter") $("unlockBtn").click(); });
+
+$("adminToggle").addEventListener("click", () => {
+  $("adminModal").classList.add("show");
+  $("adminMessage").textContent = "";
+});
+$("closeAdmin").addEventListener("click", () => {
+  $("adminModal").classList.remove("show");
+  $("adminPassword").value = "";
+  $("changeArea").style.display = "none";
+});
+$("adminModal").addEventListener("click", e => {
+  if(e.target === $("adminModal")) $("closeAdmin").click();
+});
+$("verifyAdmin").addEventListener("click", () => {
+  if($("adminPassword").value === ADMIN_PASSWORD){
+    $("changeArea").style.display = "block";
+    $("adminMessage").textContent = "Admin verified. You can change the join key.";
+  } else {
+    $("changeArea").style.display = "none";
+    $("adminMessage").textContent = "Wrong admin password.";
+  }
+});
+$("saveKey").addEventListener("click", () => {
+  const key = $("newKey").value.trim();
+  if(key.length < 4){ $("adminMessage").textContent = "New key must be at least 4 characters."; return; }
+  localStorage.setItem("ppz_join_key", key);
+  $("adminMessage").textContent = "New join key saved on this browser.";
+  $("newKey").value = "";
+  $("accessKey").value = "";
+  $("joinBtn").classList.remove("show");
+  $("status").textContent = "A new access key is active.";
+});
+</script>
+</body>
+</html>
